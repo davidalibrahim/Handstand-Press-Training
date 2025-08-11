@@ -1,22 +1,5 @@
 <!doctype html><meta charset="utf-8"><link rel="stylesheet" href="styles.css">
 <div class="container">
 <h1>Debug Data</h1>
-<div class="card"><p>CSV URL: <a class="link" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQWS4PHeCRpfUleM-aUucowL9_IYieq0Zp4oaOLYMPb4WtNEtM56a-x5AbIv62d-Rl0PgdPbupVqaTH/pub?output=csv">https://docs.google.com/spreadsheets/d/e/2PACX-1vQWS4PHeCRpfUleM-aUucowL9_IYieq0Zp4oaOLYMPb4WtNEtM56a-x5AbIv62d-Rl0PgdPbupVqaTH/pub?output=csv</a></p><button id="fetch" class="btn">Fetch CSV</button></div>
-<div id="out"></div>
+<div class="card"><p>CSV URL is set inside index.html (window.APP_CONFIG.csvURL)</p></div>
 </div>
-<script>
-function parseCSV(t){const r=[],o=[],e="",n="";let a=[],i="",s=!1;for(let r=0;r<t.length;r++){const o=t[r],e=t[r+1];if(s)'"'===o&&'"'===e?(i+='"',r++):'"'===o?s=!1:i+=o;else if('"'===o)s=!0;else if(","===o)a.push(i),i="";else if("\n"===o)a.push(i),rows.push(a),a=[],i="";else"\r"!==o&&(i+=o)}return(i.length>0||a.length>0)&&(a.push(i),rows.push(a)),rows}
-function toObjects(rows){const headers=rows[0].map(h=>h.trim());return rows.slice(1).filter(r=>r.some(x=>x&&x.trim()!=="")).map(r=>{const o={};return headers.forEach((h,i)=>o[h]=(r[i]||"").trim()),o})}
-document.getElementById('fetch').addEventListener('click', async ()=>{ 
-  const out = document.getElementById('out'); out.innerHTML='';
-  const res = await fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vQWS4PHeCRpfUleM-aUucowL9_IYieq0Zp4oaOLYMPb4WtNEtM56a-x5AbIv62d-Rl0PgdPbupVqaTH/pub?output=csv', {cache:'no-cache'});
-  const status = document.createElement('div'); status.className='card'; status.innerHTML = `<p>Status: ${res.status}</p>`; out.appendChild(status);
-  const text = await res.text();
-  const raw = document.createElement('div'); raw.className='card'; raw.innerHTML = '<h2>Raw CSV (first 500 chars)</h2><pre>'+ text.slice(0,500).replace(/[<>&]/g, s=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[s])) +'</pre>'; out.appendChild(raw);
-  const rows = parseCSV(text);
-  const objs = toObjects(rows);
-  const headers = document.createElement('div'); headers.className='card'; headers.innerHTML = '<h2>Headers</h2><pre>'+ JSON.stringify(rows[0], null, 2) +'</pre>'; out.appendChild(headers);
-  const daysDiv = document.createElement('div'); daysDiv.className='card'; daysDiv.innerHTML = '<h2>Days present</h2><pre>'+ JSON.stringify(objs.map(o=>o['Day']).filter(Boolean), null, 2) +'</pre>'; out.appendChild(daysDiv);
-  const sample = document.createElement('div'); sample.className='card'; sample.innerHTML = '<h2>Row 1 object</h2><pre>'+ JSON.stringify(objs[0]||{}, null, 2) +'</pre>'; out.appendChild(sample);
-});
-</script>
